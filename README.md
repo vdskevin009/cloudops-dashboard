@@ -1,49 +1,54 @@
 # CloudOps Dashboard
 
-A safe operations and resilience simulation for a .NET/Azure portfolio.
+When is it safe to switch traffic back after an outage? CloudOps Dashboard lets you rehearse failover and recovery in a Blazor WebAssembly simulation. It runs in your browser with synthetic data and has no connection to Azure resources.
 
-[Open the app](https://vdskevin009.github.io/cloudops-dashboard/) · [CI](https://github.com/vdskevin009/cloudops-dashboard/actions) · [Phone workflow](docs/PHONE-WORKFLOW.md)
+[Open the demo](https://vdskevin009.github.io/cloudops-dashboard/) · [Failover rules](src/Core/Operations.cs#L28-L35) · [Domain tests](tests/Core.Tests/Program.cs) · [CI runs](https://github.com/vdskevin009/cloudops-dashboard/actions/workflows/ci.yml)
 
-## MVP features
+## Try a failover in 30 seconds
 
-Synthetic service health; failure/recovery controls; deployment version simulation and history; incident investigation/mitigation/resolution; feature flag with audit trail; searchable logs; guarded Prod/DR switch and failback.
+On **Overview**, start with **Prod** active and the disaster recovery option **DR region healthy** checked.
+
+1. Under **Service health / Prod**, select **Simulate failure** for one service.
+2. Under **Practice a recovery**, clear **Replication is current**. The switch is blocked even though DR is healthy.
+3. Check **Replication is current** again. Type `SWITCH`, leave the field and select **Switch simulated traffic**. **Active region** changes to **DR**.
+4. The failed service now blocks the return to Prod. Select **Recover** for that service, then repeat the confirmation and switch back.
+
+Open **Logs** to trace the failure, both switches and the recovery. In both directions, the [C# domain model](src/Core/Operations.cs) checks the **target** region’s health, replication status and confirmation independently of the button’s enabled state.
+
+You can also take an incident from investigation through mitigation to resolution, simulate a rollout and inspect its version history, or toggle a feature flag and find the change in the audit log.
 
 ## Run locally
 
-Install the SDK pinned in global.json: .NET 11 RC1 (11.0.100-rc.1.26425.128). This is a prerelease SDK; update the SDK and ASP.NET package versions together after testing.
+Install the [.NET 11 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/11.0) version `11.0.101` pinned in [global.json](global.json). The [Blazor project](src/Web/Web.csproj) uses ASP.NET Core packages `11.0.1`. Test SDK and ASP.NET package updates together.
 
 ```sh
 dotnet run --project src/Web
-# Meaningful domain tests, using a dependency-free executable harness:
+```
+
+Stop the development server or use another terminal to run the checks and publish the static site.
+
+```sh
 dotnet run --project tests/Core.Tests -c Release
 dotnet publish src/Web -c Release -o artifacts/site
 ```
 
-The harness exits nonzero on a failed assertion. It is deliberately run with **dotnet run**, not dotnet test.
+The domain tests use a dependency-free executable harness. Run it with `dotnet run`. A failed assertion returns a nonzero exit code.
 
-## Repository layout
+## Code and deployment
 
-- src/Core: domain rules and calculations
-- src/Web: responsive Blazor WebAssembly UI, persistence adapter and PWA assets
-- tests/Core.Tests: executable domain tests
-- docs: architecture, roadmap and phone instructions
-- .github/workflows/ci.yml: PR checks and main-branch deployment
-- scripts/setup.sh: Linux cloud environment setup
+- [Operations.cs](src/Core/Operations.cs) holds the service state, recovery checks and history limits.
+- [Dashboard.razor](src/Web/Dashboard.razor) connects the controls to those rules and saves the simulation in browser storage.
+- [Architecture](docs/ARCHITECTURE.md) covers persistence, testing and potential integrations.
+- [Linux setup](scripts/setup.sh) restores the projects for development. The [mobile guide](docs/PHONE-WORKFLOW.md) covers testing and contributing from a phone.
 
-## Hosting and delivery
+GitHub Pages serves the static site without an application server, database or paid API. Set **Settings → Pages → Source** to **GitHub Actions**. The [workflow](.github/workflows/ci.yml) runs the domain tests on pull requests and publishes the Blazor build with the `/cloudops-dashboard/` base path so offline asset hashes match the deployed files.
 
-Public GitHub repository + GitHub Pages. No server, database, paid AI API or paid infrastructure. Standard public-repository GitHub-hosted runners are used. Changes on a feature branch go through a PR; merge to main builds, tests and deploys. Manual redeploy: Actions → Build, test and deploy → Run workflow → main.
+Merge a reviewed feature branch into `main` to run the checks and deploy. To redeploy, choose **Actions → Build, test and deploy → Run workflow** on `main`. To roll back a change, open and merge a revert pull request.
 
-Pages source must be **GitHub Actions** in Settings → Pages. The build changes the base href before publishing so offline integrity hashes match the Pages subpath. Rollback by reverting the problematic merge in a new PR; the revert deployment replaces the current build.
+## Limits
 
-## Honest limitations
+- Health checks, incidents, deployments and traffic switches affect only the simulation. The app keeps the latest 200 log entries and 50 deployments.
+- Other apps on the same `github.io` origin can access browser storage. Use synthetic data and keep sensitive production details out of the demo.
+- The app uses no analytics or third-party scripts. After the first successful load, it caches static assets for offline use. Close all dashboard tabs and reopen the site to activate a waiting update.
 
-All metrics, checks, deployments, environments and switches are simulated. No real service is monitored or modified. Logs are limited to 200 entries and deployment history to 50.
-
-Browser storage is scoped to the origin and profile, not a security boundary between apps on the same github.io origin. Do not store sensitive production data. There are no analytics or third-party scripts. Offline assets are cached after a successful first load; close all app tabs and reopen after a new deployment to activate the waiting service worker.
-
-## Next steps
-
-Read-only OpenTelemetry and health ingestion; real deployment metadata; environment-scoped flags; incident timelines; infrastructure-as-code demo.
-
-See [architecture](docs/ARCHITECTURE.md).
+Future ideas include read-only OpenTelemetry data, deployment metadata, environment-specific flags, incident timelines and an infrastructure-as-code example.
