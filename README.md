@@ -19,7 +19,7 @@ You can also take an incident from investigation through mitigation to resolutio
 
 ## Run locally
 
-Install the .NET 11 RC1 SDK (`11.0.100-rc.1.26425.128`) specified in [global.json](global.json). This is a prerelease SDK. Test SDK and ASP.NET package updates together.
+Install the [.NET 11 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/11.0) version `11.0.101` pinned in [global.json](global.json). The [Blazor project](src/Web/Web.csproj) uses ASP.NET Core packages `11.0.1`. Test SDK and ASP.NET package updates together.
 
 ```sh
 dotnet run --project src/Web
