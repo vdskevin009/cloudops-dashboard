@@ -28,7 +28,7 @@ Rules:
 | COD-002 | Service health, deployments, incidents, feature flags, logs and Prod/DR switching must remain explicitly simulated unless a future requirement adds real read-only integrations. | Verified | Current limitation. |
 | COD-003 | The product must not imply that a real service, deployment, environment or DR switch was modified when only simulation state changed. | Accepted | Core trust requirement. |
 | COD-004 | Incident workflow should support investigation, mitigation and resolution states. | Implemented | MVP behavior. |
-| COD-005 | Prod/DR switch and failback must be guarded rather than accidental one-click state changes. | Implemented | Current MVP includes guarded switching. |
+| COD-005 | Prod/DR switch and failback must be guarded rather than accidental one-click state changes. | Implemented | The [failover walkthrough](README.md#try-a-failover-in-30-seconds) demonstrates target health, replication and typed confirmation in both directions. |
 | COD-006 | Logs must be searchable and bounded; current history limits are acceptable product constraints. | Implemented | Current app caps logs/history. |
 
 ## Delivery / architecture
